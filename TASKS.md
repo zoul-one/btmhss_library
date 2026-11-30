@@ -121,6 +121,7 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8A.2 **[code included]** | Apps-screen tile, staff only | `hooks.add_to_apps_screen`, `permissions.has_app_permission` | Librarian sees the tile; portal members don't |
 | T8A.3 **[code included]** | Left-rail Dock entry "Library" | `dock/btmhss_library/btmhss_library.json` | Rail shows Library |
 | T8A.4 **[code included]** | Sidebar with every library DocType, links to the Vue desk and dashboard, 6 reports and the member portal link | `btmhss_library/sidebar/btmhss_library/btmhss_library.json` | All documents open from the sidebar |
+| T8A.6 **[code included]** | Workspace "BTMHSS Library": the page `/desk/btmhss-library` opens (shortcuts to the Vue desk and dashboard, counts of loans, unpaid fines and pending renewals, cards for every DocType and report) | `btmhss_library/workspace/btmhss_library/btmhss_library.json` | App tile opens without "Page not found" |
 | T8A.5 **[to do]** | To change the sidebar later: edit it on a developer-mode site and export, so the JSON stays in git | Desk › Sidebar | Change visible after migrate |
 
 ## 8B. Vue + frappe-ui app (P2, 6 days)

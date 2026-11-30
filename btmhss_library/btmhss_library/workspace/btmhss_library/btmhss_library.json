@@ -1,0 +1,331 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"btmlib0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Library Desk\",\"col\":3}},{\"id\":\"btmlib0002\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard\",\"col\":3}},{\"id\":\"btmlib0003\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Book Loans\",\"col\":3}},{\"id\":\"btmlib0004\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Members\",\"col\":3}},{\"id\":\"btmlib0005\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Books\",\"col\":3}},{\"id\":\"btmlib0006\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Unpaid Fines\",\"col\":3}},{\"id\":\"btmlib0007\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Renewal Requests\",\"col\":3}},{\"id\":\"btmlib0008\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"btmlib0009\",\"type\":\"card\",\"data\":{\"card_name\":\"Circulation\",\"col\":4}},{\"id\":\"btmlib0010\",\"type\":\"card\",\"data\":{\"card_name\":\"Members\",\"col\":4}},{\"id\":\"btmlib0011\",\"type\":\"card\",\"data\":{\"card_name\":\"Catalogue\",\"col\":4}},{\"id\":\"btmlib0012\",\"type\":\"card\",\"data\":{\"card_name\":\"Fines\",\"col\":4}},{\"id\":\"btmlib0013\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"btmlib0014\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}}]",
+ "creation": "2026-11-30 21:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "library",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "BTMHSS Library",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Circulation",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Book Loan",
+   "link_count": 0,
+   "link_to": "Book Loan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Renewal Request",
+   "link_count": 0,
+   "link_to": "Renewal Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Book Reservation",
+   "link_count": 0,
+   "link_to": "Book Reservation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Members",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Library Member",
+   "link_count": 0,
+   "link_to": "Library Member",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Membership Renewal",
+   "link_count": 0,
+   "link_to": "Membership Renewal",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Catalogue",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Library Book",
+   "link_count": 0,
+   "link_to": "Library Book",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Book Copy",
+   "link_count": 0,
+   "link_to": "Book Copy",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Book Category",
+   "link_count": 0,
+   "link_to": "Book Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fines",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Library Fine",
+   "link_count": 0,
+   "link_to": "Library Fine",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fine Payment",
+   "link_count": 0,
+   "link_to": "Fine Payment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 6,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Overdue Books",
+   "link_count": 0,
+   "link_to": "Overdue Books",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Book Loan"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Outstanding Fines",
+   "link_count": 0,
+   "link_to": "Outstanding Fines",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Library Fine"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Most Borrowed Books",
+   "link_count": 0,
+   "link_to": "Most Borrowed Books",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Book Loan"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Monthly Circulation",
+   "link_count": 0,
+   "link_to": "Monthly Circulation",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Book Loan"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Reading Trends",
+   "link_count": 0,
+   "link_to": "Reading Trends",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Book Loan"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Membership Summary",
+   "link_count": 0,
+   "link_to": "Membership Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Library Member"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Library Settings",
+   "link_count": 0,
+   "link_to": "Library Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-11-30 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "BTMHSS Library",
+ "name": "BTMHSS Library",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "Library Administrator"
+  },
+  {
+   "role": "Librarian"
+  },
+  {
+   "role": "Library Management"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 50.0,
+ "shortcuts": [
+  {
+   "type": "URL",
+   "url": "/library/desk",
+   "label": "Library Desk",
+   "icon": "scan-barcode",
+   "color": "Blue"
+  },
+  {
+   "type": "URL",
+   "url": "/library/dashboard",
+   "label": "Dashboard",
+   "icon": "chart-column",
+   "color": "Green"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Book Loan",
+   "doc_view": "List",
+   "label": "Book Loans",
+   "color": "Grey",
+   "stats_filter": "[[\"Book Loan\",\"status\",\"=\",\"Issued\",false]]",
+   "format": "{} on loan"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Library Member",
+   "doc_view": "List",
+   "label": "Members",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Library Book",
+   "doc_view": "List",
+   "label": "Books",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Library Fine",
+   "doc_view": "List",
+   "label": "Unpaid Fines",
+   "color": "Red",
+   "stats_filter": "[[\"Library Fine\",\"outstanding_amount\",\">\",0,false]]",
+   "format": "{} unpaid"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Renewal Request",
+   "doc_view": "List",
+   "label": "Renewal Requests",
+   "color": "Orange",
+   "stats_filter": "[[\"Renewal Request\",\"status\",\"=\",\"Pending\",false]]",
+   "format": "{} pending"
+  }
+ ],
+ "standard": 1,
+ "title": "BTMHSS Library",
+ "type": "Workspace"
+}
