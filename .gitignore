@@ -53,3 +53,8 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Vue app build output (created by bench build / yarn build)
+btmhss_library/public/frontend
+btmhss_library/www/library.html
+frontend/node_modules

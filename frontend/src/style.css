@@ -1,0 +1,9 @@
+@import 'frappe-ui/style.css';
+
+/* Spine colours for generated book covers (no image uploaded) */
+.cover-teal { background: linear-gradient(135deg, #0f5e56, #13877a); }
+.cover-amber { background: linear-gradient(135deg, #9a5b0b, #d48a1f); }
+.cover-blue { background: linear-gradient(135deg, #1e3a8a, #2f6bd6); }
+.cover-violet { background: linear-gradient(135deg, #4c1d95, #7c4bd8); }
+.cover-red { background: linear-gradient(135deg, #7f1d1d, #c2413b); }
+.cover-green { background: linear-gradient(135deg, #14532d, #2f8f53); }

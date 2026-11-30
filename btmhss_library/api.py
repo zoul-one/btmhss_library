@@ -88,39 +88,32 @@ def get_member_status(member):
 
 # ------------------------------------------------------------------ catalogue (public)
 @frappe.whitelist(allow_guest=True)
-def search_catalogue(query=None, category=None, limit=20):
-	limit = min(cint(limit) or 20, 50)
-	filters = {"category": category} if category else {}
-	or_filters = None
+def search_catalogue(query=None, category=None, limit=24, start=0, available_only=0):
+	"""Title / author / ISBN / accession search; a category also matches its subcategories."""
+	limit = min(cint(limit) or 24, 60)
+	conditions, values = [], {"limit": limit, "start": max(cint(start), 0)}
+	query = (query or "").strip()[:100]
 	if query:
-		query = query.strip()[:100]
 		copy_book = frappe.db.get_value("Book Copy", query, "book")
 		if copy_book:
-			filters["name"] = copy_book
+			conditions.append("b.name = %(book)s")
+			values["book"] = copy_book
 		else:
-			like = f"%{query}%"
-			or_filters = {
-				"title": ["like", like],
-				"author": ["like", like],
-				"isbn": ["like", like.replace("-", "")],
-			}
-	return frappe.get_all(
-		"Library Book",
-		filters=filters,
-		or_filters=or_filters,
-		limit_page_length=limit,
-		fields=[
-			"name",
-			"title",
-			"author",
-			"category",
-			"language",
-			"cover_image",
-			"total_copies",
-			"available_copies",
-		],
-		order_by="title asc",
-		ignore_permissions=True,
+			conditions.append("(b.title like %(q)s or b.author like %(q)s or b.isbn like %(isbn)s)")
+			values.update({"q": f"%{query}%", "isbn": f"%{query.replace('-', '')}%"})
+	if category:
+		conditions.append("(b.category = %(category)s or b.sub_category = %(category)s)")
+		values["category"] = category
+	if cint(available_only):
+		conditions.append("b.available_copies > 0")
+	where = f"where {' and '.join(conditions)}" if conditions else ""
+	return frappe.db.sql(
+		f"""select b.name, b.title, b.author, b.category, b.sub_category, b.language,
+			b.cover_image, b.total_copies, b.available_copies
+		from `tabLibrary Book` b {where}
+		order by b.title asc limit %(limit)s offset %(start)s""",
+		values,
+		as_dict=True,
 	)
 
 
@@ -169,6 +162,11 @@ def get_my_library():
 		),
 		"pending_renewals": frappe.get_all(
 			"Renewal Request", pluck="book_loan", filters={"member": ["in", ids], "status": "Pending"}
+		),
+		"reservations": frappe.get_all(
+			"Book Reservation",
+			filters={"member": ["in", ids], "status": "Open"},
+			fields=["name", "book", "book_title", "reservation_date"],
 		),
 		"outstanding_total": get_outstanding_fines(member),
 		"recommendations": get_recommendations(ids),
@@ -268,4 +266,218 @@ def get_dashboard_stats():
 			order_by="modified desc",
 			limit_page_length=10,
 		),
+	}
+
+
+# ------------------------------------------------------------------ Vue app (/library)
+PROFILE_FIELDS = (
+	"mobile",
+	"email",
+	"address",
+	"occupation",
+	"educational_qualification",
+	"academic_interests",
+	"professional_interests",
+	"favourite_authors",
+	"reading_habits",
+	"other_interests",
+)
+
+
+@frappe.whitelist()
+def get_session_info():
+	"""Who is using the Vue app, and which areas they may open."""
+	user = frappe.session.user
+	roles = set(frappe.get_roles(user))
+	member = get_session_member(user)
+	details = (
+		frappe.db.get_value(
+			"Library Member", member, ["full_name", "member_category", "status"], as_dict=True
+		)
+		if member
+		else None
+	)
+	return {
+		"user": user,
+		"full_name": (details and details.full_name) or frappe.utils.get_fullname(user),
+		"user_image": frappe.db.get_value("User", user, "user_image"),
+		"member": member,
+		"member_category": details and details.member_category,
+		"member_status": details and details.status,
+		"can_issue": bool(roles & set(STAFF_ROLES)),
+		"can_view_dashboard": bool(roles & {*STAFF_ROLES, "Library Management"}),
+		"has_desk_access": frappe.db.get_value("User", user, "user_type") == "System User",
+		"library_name": frappe.db.get_single_value("Library Settings", "library_name") or "BTMHSS Library",
+	}
+
+
+@frappe.whitelist()
+def get_categories():
+	return frappe.get_all(
+		"Book Category",
+		fields=["name", "parent_category"],
+		order_by="name asc",
+		ignore_permissions=True,
+	)
+
+
+@frappe.whitelist()
+def get_book(name):
+	book = frappe.db.get_value(
+		"Library Book",
+		name,
+		[
+			"name",
+			"title",
+			"author",
+			"co_author",
+			"isbn",
+			"publisher",
+			"edition",
+			"publication_year",
+			"language",
+			"category",
+			"sub_category",
+			"pages",
+			"description",
+			"cover_image",
+			"total_copies",
+			"available_copies",
+		],
+		as_dict=True,
+	)
+	if not book:
+		frappe.throw(_("Book not found."), frappe.DoesNotExistError)
+	member = get_session_member()
+	ids = get_member_ids(member) if member else []
+	book.times_borrowed = frappe.db.count("Book Loan", {"book": name})
+	book.my_reservation = (
+		frappe.db.get_value("Book Reservation", {"book": name, "member": ["in", ids], "status": "Open"})
+		if ids
+		else None
+	)
+	book.on_loan_to_me = (
+		bool(frappe.db.exists("Book Loan", {"book": name, "member": ["in", ids], "status": "Issued"}))
+		if ids
+		else False
+	)
+	book.shelf = frappe.db.get_value(
+		"Book Copy", {"book": name, "status": "Available"}, ["shelf_number", "rack_number"], as_dict=True
+	)
+	return book
+
+
+@frappe.whitelist()
+def reserve_book(book):
+	member = _require_member()
+	if cint(frappe.db.get_value("Library Book", book, "available_copies")) > 0:
+		frappe.throw(_("A copy is on the shelf now. Please collect it at the library desk."))
+	doc = frappe.get_doc({"doctype": "Book Reservation", "book": book, "member": member})
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
+@frappe.whitelist()
+def cancel_reservation(name):
+	member = _require_member()
+	doc = frappe.get_doc("Book Reservation", name)
+	if doc.member not in get_member_ids(member):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	doc.status = "Cancelled"
+	doc.save(ignore_permissions=True)
+	return "ok"
+
+
+@frappe.whitelist()
+def get_my_profile():
+	doc = frappe.get_doc("Library Member", _require_member())
+	data = {f: doc.get(f) for f in PROFILE_FIELDS}
+	data.update(
+		{
+			"name": doc.name,
+			"full_name": doc.full_name,
+			"member_category": doc.member_category,
+			"joining_date": doc.joining_date,
+			"valid_until": doc.valid_until,
+			"status": doc.status,
+			"preferred_categories": [r.book_category for r in doc.preferred_categories],
+		}
+	)
+	return data
+
+
+@frappe.whitelist()
+def save_my_profile(profile):
+	"""Members may edit only their contact and reading-profile fields (SRS 7.11)."""
+	profile = frappe.parse_json(profile)
+	doc = frappe.get_doc("Library Member", _require_member())
+	doc.update({k: profile.get(k) for k in PROFILE_FIELDS if k in profile})
+	if "preferred_categories" in profile:
+		doc.set("preferred_categories", [])
+		for category in profile.get("preferred_categories") or []:
+			if frappe.db.exists("Book Category", category):
+				doc.append("preferred_categories", {"book_category": category})
+	doc.flags.ignore_permissions = True
+	doc.save()
+	return get_my_profile()
+
+
+@frappe.whitelist()
+def get_dashboard_charts():
+	frappe.only_for((*STAFF_ROLES, "Library Management"))
+	since = add_days(today(), -365)
+	monthly = frappe.db.sql(
+		"""select date_format(issue_date, '%%Y-%%m') as month, member_category, count(*) as loans
+		from `tabBook Loan` where issue_date >= %s
+		group by month, member_category order by month""",
+		since,
+		as_dict=True,
+	)
+	top_categories = frappe.db.sql(
+		"""select b.category, count(*) as loans
+		from `tabBook Loan` l join `tabLibrary Book` b on b.name = l.book
+		where l.issue_date >= %s group by b.category order by loans desc limit 8""",
+		since,
+		as_dict=True,
+	)
+	members = frappe.db.sql(
+		"""select member_category as category, count(*) as members from `tabLibrary Member`
+		where status = 'Active' group by member_category""",
+		as_dict=True,
+	)
+	return {"monthly": monthly, "top_categories": top_categories, "members": members}
+
+
+@frappe.whitelist()
+def get_my_fines():
+	ids = get_member_ids(_require_member())
+	fines = frappe.get_all(
+		"Library Fine",
+		filters={"member": ["in", ids]},
+		fields=[
+			"name",
+			"book_title",
+			"overdue_days",
+			"amount",
+			"paid_amount",
+			"waived_amount",
+			"outstanding_amount",
+			"status",
+			"creation",
+		],
+		order_by="creation desc",
+		ignore_permissions=True,
+	)
+	payments = frappe.get_all(
+		"Fine Payment",
+		filters={"member": ["in", ids]},
+		fields=["name", "library_fine", "amount", "payment_date", "mode_of_payment"],
+		order_by="payment_date desc",
+		ignore_permissions=True,
+	)
+	return {
+		"fines": fines,
+		"payments": payments,
+		"outstanding_total": sum(flt(f.outstanding_amount) for f in fines),
+		"fine_per_day": flt(frappe.db.get_single_value("Library Settings", "fine_per_day")),
 	}

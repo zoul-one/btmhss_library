@@ -66,7 +66,7 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T4.6 **[code included]** | Import of old returned loans keeps original dates (`frappe.flags.in_import`) | `is_history_import` | Historical rows import without errors |
 | T4.7 **[code included]** | **Renewal Request**: limit, overdue rule, reservation block, approve/reject with note, new due date from old due date or renewal date (setting) | `doctype/renewal_request/*` | Reserved book cannot be renewed |
 | T4.8 **[code included]** | **Book Reservation** (basic) so the renewal rule works; fulfilled automatically on issue | `doctype/book_reservation/*` | Reservation closes when that member borrows |
-| T4.9 **[code included]** | **Library Desk** page: scan member card → see loans/fines/blocks → scan book → issue; scan book → return; live counters | `page/library_desk/*`, `api.issue_book`, `api.return_book` | A full issue takes two scans |
+| T4.9 **[code included]** | **Library Desk** (now the Vue page `/library/desk`, see 8B): scan member card → see loans/fines/blocks → scan book → issue; scan book → return; live counters | `page/library_desk/*`, `api.issue_book`, `api.return_book` | A full issue takes two scans |
 
 ## 5. Fines (P1, 3 days)
 
@@ -120,8 +120,18 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8A.1 **[code included]** | App logo (SVG) | `public/images/btmhss_library_logo.svg` | Logo shows on the Apps screen |
 | T8A.2 **[code included]** | Apps-screen tile, staff only | `hooks.add_to_apps_screen`, `permissions.has_app_permission` | Librarian sees the tile; portal members don't |
 | T8A.3 **[code included]** | Left-rail Dock entry "Library" | `dock/btmhss_library/btmhss_library.json` | Rail shows Library |
-| T8A.4 **[code included]** | Sidebar with every library DocType, the Library Desk page, 6 reports and the member portal link | `btmhss_library/sidebar/btmhss_library/btmhss_library.json` | All documents open from the sidebar |
+| T8A.4 **[code included]** | Sidebar with every library DocType, links to the Vue desk and dashboard, 6 reports and the member portal link | `btmhss_library/sidebar/btmhss_library/btmhss_library.json` | All documents open from the sidebar |
 | T8A.5 **[to do]** | To change the sidebar later: edit it on a developer-mode site and export, so the JSON stays in git | Desk › Sidebar | Change visible after migrate |
+
+## 8B. Vue + frappe-ui app (P2, 6 days)
+
+| ID | Task | Files | Done when |
+| --- | --- | --- | --- |
+| T8B.1 **[code included]** | Vite + Vue 3 + frappe-ui 1.2 project, served at `/library` with boot data and deep links | `frontend/`, `package.json`, `www/library.py`, `hooks.website_route_rules` | `bench build` produces the page |
+| T8B.2 **[code included]** | Member pages: home, catalogue, book, history, fines, profile; desktop sidebar and phone bottom tabs; dark mode | `frontend/src/pages/*` | Works at 390px and 1440px |
+| T8B.3 **[code included]** | Staff pages: Library desk (replaces the old desk Page) and dashboard with charts | `Desk.vue`, `Dashboard.vue` | Two scans issue a book |
+| T8B.4 **[code included]** | APIs for the app: session, book detail, reserve/cancel, profile, fines history, dashboard charts | `api.py` | All pages load real data |
+| T8B.5 **[to do]** | Test on the live site with real members and a USB scanner | — | Librarian signs off |
 
 ## 9. Data migration (P1, runs in parallel)
 

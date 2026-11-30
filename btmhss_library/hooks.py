@@ -318,5 +318,8 @@ scheduler_events = {
 	}
 }
 
-# Portal: logged-in members land on /library
+# Portal: logged-in members land on /library (the Vue app in /frontend)
 role_home_page = {"Library Member": "library"}
+website_route_rules = [
+	{"from_route": "/library/<path:app_path>", "to_route": "library"},
+]
