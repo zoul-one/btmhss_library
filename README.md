@@ -1,15 +1,38 @@
 ### BTMHSS Library
 
-frappe app for manage library of BTMHSS
+Frappe app for the library of Bafakhy Thangal Memorial HSS, Thurayur: membership (5 categories with automatic IDs), catalogue, issue/return, fines, renewals, email reminders, member portal and reports.
 
 ### Installation
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
-
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch version-16
-bench install-app btmhss_library
+bench get-app https://github.com/zoul-one/btmhss_library --branch main
+bench --site <site> install-app btmhss_library
+bench --site <site> enable-scheduler
+```
+
+Then configure an outgoing **Email Account** and review **Library Settings**.
+
+### Where things are
+
+| Path | What |
+| --- | --- |
+| `btmhss_library/utils.py` | SRS rules: due date (Day 14), Day 13 reminder, ₹5/day fine, 365-day validity, borrow checks |
+| `btmhss_library/btmhss_library/doctype/` | 13 DocTypes |
+| `btmhss_library/tasks.py` | 00:30 fines/expiry, 08:00 reminders and renewal alerts |
+| `btmhss_library/notifications.py` | Email templates for the 8 SRS events |
+| `btmhss_library/api.py` | Desk issue/return, portal, catalogue search, dashboard stats |
+| `btmhss_library/permissions.py` | Portal members see only their own records |
+| `/app/library-desk` | Barcode issue/return screen |
+| `btmhss_library/btmhss_library/report/` | 6 script reports |
+| `/library` | Member portal |
+| `TASKS.md` | Development task list with status |
+
+### Tests
+
+```bash
+bench --site <test-site> set-config allow_tests true
+bench --site <test-site> run-tests --app btmhss_library
 ```
 
 ### Contributing
@@ -20,13 +43,6 @@ This app uses `pre-commit` for code formatting and linting. Please [install pre-
 cd apps/btmhss_library
 pre-commit install
 ```
-
-Pre-commit is configured to use the following tools for checking and formatting your code:
-
-- ruff
-- eslint
-- prettier
-- pyupgrade
 
 ### License
 

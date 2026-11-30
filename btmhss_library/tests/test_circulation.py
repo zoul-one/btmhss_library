@@ -1,0 +1,143 @@
+"""Integration tests against a test site.
+
+bench --site test_site set-config allow_tests true
+bench --site test_site run-tests --app btmhss_library
+"""
+
+import frappe
+
+try:  # Frappe v16
+	from frappe.tests import IntegrationTestCase as FrappeTestCase
+except ImportError:  # Frappe v15
+	from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, today
+
+
+class TestCirculation(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		settings = frappe.get_doc("Library Settings")
+		settings.update(
+			{
+				"max_books": 2,
+				"max_books_teacher": 2,
+				"loan_days": 14,
+				"reminder_day": 13,
+				"fine_per_day": 5,
+				"max_renewals": 1,
+				"membership_validity_days": 365,
+				"renewal_alert_day": 364,
+				"enable_email_notifications": 0,
+			}
+		)
+		settings.save()
+		if not frappe.db.exists("Book Category", "Fiction"):
+			frappe.get_doc({"doctype": "Book Category", "category_name": "Fiction"}).insert()
+		cls.book = frappe.get_doc(
+			{"doctype": "Library Book", "title": "Test Book", "author": "Test Author", "category": "Fiction"}
+		).insert()
+		cls.copies = cls.book.add_copies(count=3)
+
+	def make_student(self, adm):
+		name = f"{adm}/2026"
+		if frappe.db.exists("Library Member", name):
+			return frappe.get_doc("Library Member", name)
+		return frappe.get_doc(
+			{
+				"doctype": "Library Member",
+				"member_category": "Student",
+				"full_name": f"Student {adm}",
+				"admission_number": str(adm),
+				"admission_year": "2026",
+			}
+		).insert()
+
+	def test_student_id_format(self):
+		self.assertEqual(self.make_student(90125).name, "90125/2026")
+
+	def test_teacher_ids_increment(self):
+		def teacher(n):
+			return (
+				frappe.get_doc(
+					{
+						"doctype": "Library Member",
+						"member_category": "Teacher",
+						"full_name": f"Teacher {n}",
+						"designation": "HSST",
+						"joining_date": "2026-06-01",
+					}
+				)
+				.insert()
+				.name
+			)
+
+		first, second = teacher(1), teacher(2)
+		self.assertTrue(first.startswith("T") and first.endswith("/2026"))
+		self.assertEqual(int(second[1:4]), int(first[1:4]) + 1)
+
+	def test_parent_id_and_second_parent(self):
+		self.make_student(90200)
+
+		def parent(n):
+			return (
+				frappe.get_doc(
+					{
+						"doctype": "Library Member",
+						"member_category": "Parent",
+						"full_name": f"Parent {n}",
+						"mobile": f"98470000{n:02d}",
+						"children": [{"student": "90200/2026"}],
+					}
+				)
+				.insert()
+				.name
+			)
+
+		self.assertEqual(parent(1), "P90200/2026")
+		self.assertEqual(parent(2), "P90200/2026-2")
+
+	def test_two_book_limit_and_late_return_fine(self):
+		member = self.make_student(90300)
+		issue_date = add_days(today(), -16)  # Day 1 = 16 days ago
+		loans = []
+		for acc in self.copies[:2]:
+			loans.append(
+				frappe.get_doc(
+					{
+						"doctype": "Book Loan",
+						"member": member.name,
+						"book_copy": acc,
+						"issue_date": issue_date,
+					}
+				).insert()
+			)
+		self.assertEqual(str(loans[0].due_date), add_days(issue_date, 13))
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{"doctype": "Book Loan", "member": member.name, "book_copy": self.copies[2]}
+			).insert()
+		result = loans[0].return_book()
+		# issued 16 days ago: due 3 days ago (day 14), today is day 17 -> 3 overdue days
+		self.assertEqual(result["fine"], 15)
+		self.assertEqual(frappe.db.get_value("Book Copy", self.copies[0], "status"), "Available")
+		loans[1].return_book()
+
+	def test_expired_member_cannot_borrow(self):
+		member = frappe.get_doc(
+			{
+				"doctype": "Library Member",
+				"member_category": "General Public",
+				"full_name": "Old Member",
+				"mobile": "9847111111",
+				"email": "old.member@example.com",
+				"address": "Thurayur",
+				"joining_date": add_days(today(), -400),
+			}
+		).insert()
+		self.assertEqual(str(member.valid_until), add_days(today(), -36))
+		member.db_set("status", "Expired")
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{"doctype": "Book Loan", "member": member.name, "book_copy": self.copies[2]}
+			).insert()

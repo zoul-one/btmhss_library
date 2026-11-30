@@ -1,0 +1,383 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-11-30 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_membership",
+  "member_category",
+  "membership_id",
+  "full_name",
+  "column_break_6",
+  "status",
+  "joining_date",
+  "valid_until",
+  "suspension_reason",
+  "user",
+  "renewal_alert_sent",
+  "section_student",
+  "admission_number",
+  "admission_year",
+  "class_name",
+  "division",
+  "column_break_7",
+  "academic_status",
+  "converted_from",
+  "converted_to",
+  "section_teacher",
+  "designation",
+  "column_break_8",
+  "department",
+  "section_parent",
+  "children",
+  "section_contact",
+  "mobile",
+  "email",
+  "date_of_birth",
+  "column_break_9",
+  "address",
+  "section_profile",
+  "occupation",
+  "educational_qualification",
+  "academic_interests",
+  "professional_interests",
+  "column_break_10",
+  "preferred_categories",
+  "favourite_authors",
+  "reading_habits",
+  "other_interests"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_membership",
+   "fieldtype": "Section Break",
+   "label": "Membership"
+  },
+  {
+   "fieldname": "member_category",
+   "fieldtype": "Select",
+   "label": "Member Category",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "Student\nAlumni\nTeacher\nParent\nGeneral Public"
+  },
+  {
+   "fieldname": "membership_id",
+   "fieldtype": "Data",
+   "label": "Membership ID",
+   "read_only": 1,
+   "unique": 1,
+   "bold": 1,
+   "in_list_view": 1,
+   "description": "Generated automatically on save"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "label": "Full Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nExpired\nSuspended\nConverted",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "joining_date",
+   "fieldtype": "Date",
+   "label": "Date of Joining",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Date",
+   "label": "Valid Until",
+   "read_only": 1,
+   "depends_on": "eval:['Alumni','Teacher','Parent','General Public'].includes(doc.member_category)"
+  },
+  {
+   "fieldname": "suspension_reason",
+   "fieldtype": "Small Text",
+   "label": "Suspension Reason",
+   "depends_on": "eval:doc.status=='Suspended'"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "Portal User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "renewal_alert_sent",
+   "fieldtype": "Check",
+   "label": "Renewal Alert Sent",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_student",
+   "fieldtype": "Section Break",
+   "label": "Student / Alumni details",
+   "depends_on": "eval:['Student','Alumni'].includes(doc.member_category)"
+  },
+  {
+   "fieldname": "admission_number",
+   "fieldtype": "Data",
+   "label": "Admission Number",
+   "mandatory_depends_on": "eval:['Student','Alumni'].includes(doc.member_category)"
+  },
+  {
+   "fieldname": "admission_year",
+   "fieldtype": "Data",
+   "label": "Admission Year",
+   "mandatory_depends_on": "eval:['Student','Alumni'].includes(doc.member_category)",
+   "description": "Four digits, e.g. 2026"
+  },
+  {
+   "fieldname": "class_name",
+   "fieldtype": "Data",
+   "label": "Class"
+  },
+  {
+   "fieldname": "division",
+   "fieldtype": "Data",
+   "label": "Division"
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "academic_status",
+   "fieldtype": "Select",
+   "label": "Academic Status",
+   "options": "Studying\nCompleted\nExited",
+   "default": "Studying",
+   "depends_on": "eval:doc.member_category=='Student'"
+  },
+  {
+   "fieldname": "converted_from",
+   "fieldtype": "Link",
+   "label": "Converted From (Student)",
+   "options": "Library Member",
+   "read_only": 1
+  },
+  {
+   "fieldname": "converted_to",
+   "fieldtype": "Link",
+   "label": "Converted To (Alumni)",
+   "options": "Library Member",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_teacher",
+   "fieldtype": "Section Break",
+   "label": "Teacher details",
+   "depends_on": "eval:doc.member_category=='Teacher'"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "mandatory_depends_on": "eval:doc.member_category=='Teacher'"
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department"
+  },
+  {
+   "fieldname": "section_parent",
+   "fieldtype": "Section Break",
+   "label": "Parent details",
+   "depends_on": "eval:doc.member_category=='Parent'"
+  },
+  {
+   "fieldname": "children",
+   "fieldtype": "Table",
+   "label": "Children studying at BTMHSS",
+   "options": "Library Member Child",
+   "description": "The first row is used for the membership ID"
+  },
+  {
+   "fieldname": "section_contact",
+   "fieldtype": "Section Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile Number",
+   "mandatory_depends_on": "eval:doc.member_category=='General Public'",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email ID",
+   "options": "Email",
+   "mandatory_depends_on": "eval:doc.member_category=='General Public'"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Residential Address",
+   "mandatory_depends_on": "eval:doc.member_category=='General Public'"
+  },
+  {
+   "fieldname": "section_profile",
+   "fieldtype": "Section Break",
+   "label": "Reading profile",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "occupation",
+   "fieldtype": "Data",
+   "label": "Occupation"
+  },
+  {
+   "fieldname": "educational_qualification",
+   "fieldtype": "Data",
+   "label": "Educational Qualification"
+  },
+  {
+   "fieldname": "academic_interests",
+   "fieldtype": "Small Text",
+   "label": "Major Academic Interests"
+  },
+  {
+   "fieldname": "professional_interests",
+   "fieldtype": "Small Text",
+   "label": "Areas of Professional Interest"
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "preferred_categories",
+   "fieldtype": "Table MultiSelect",
+   "label": "Preferred Reading Categories",
+   "options": "Library Member Category Preference"
+  },
+  {
+   "fieldname": "favourite_authors",
+   "fieldtype": "Small Text",
+   "label": "Favourite Authors",
+   "description": "Separate names with commas"
+  },
+  {
+   "fieldname": "reading_habits",
+   "fieldtype": "Small Text",
+   "label": "Reading Habits and Preferences"
+  },
+  {
+   "fieldname": "other_interests",
+   "fieldtype": "Small Text",
+   "label": "Other Interests"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-30 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "BTMHSS Library",
+ "name": "Library Member",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Library Administrator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Librarian",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Library Management",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  },
+  {
+   "role": "Library Member",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "naming_rule": "By script",
+ "title_field": "full_name",
+ "search_fields": "full_name,mobile,admission_number",
+ "show_title_field_in_link": 1
+}

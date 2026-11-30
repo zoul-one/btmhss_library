@@ -1,0 +1,101 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="library-portal">
+{% if not data %}
+	<div class="alert alert-warning">{{ _("Your login is not linked to a library membership. Please contact the librarian.") }}</div>
+{% else %}
+	{% set m = data.member %}
+	<div class="card mb-4"><div class="card-body">
+		<h3 class="mb-1">{{ m.full_name }}</h3>
+		<div class="text-muted">{{ _("Membership ID") }}: <b>{{ m.name }}</b> · {{ m.category }} ·
+			<span class="{{ 'text-success' if m.status == 'Active' else 'text-danger' }}">{{ m.status }}</span></div>
+		{% if m.valid_until %}<div>{{ _("Valid until") }}: {{ frappe.format(m.valid_until, {"fieldtype": "Date"}) }}</div>{% endif %}
+		{% if data.outstanding_total %}<div class="text-danger mt-2">{{ _("Outstanding fines") }}: ₹{{ data.outstanding_total }}</div>{% endif %}
+	</div></div>
+
+	<h4>{{ _("Books with me") }}</h4>
+	{% if data.current_loans %}
+	<div class="table-responsive"><table class="table">
+		<thead><tr><th>{{ _("Book") }}</th><th>{{ _("Issued") }}</th><th>{{ _("Due") }}</th><th></th></tr></thead>
+		<tbody>
+		{% for l in data.current_loans %}
+			<tr>
+				<td>{{ l.book_title }}</td>
+				<td>{{ frappe.format(l.issue_date, {"fieldtype": "Date"}) }}</td>
+				<td class="{{ 'text-danger' if l.due_date|string < frappe.utils.today() else '' }}">{{ frappe.format(l.due_date, {"fieldtype": "Date"}) }}</td>
+				<td>
+				{% if l.name in data.pending_renewals %}<span class="text-muted">{{ _("Renewal requested") }}</span>
+				{% else %}<button class="btn btn-sm btn-default btn-renew" data-loan="{{ l.name }}">{{ _("Request renewal") }}</button>{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody></table></div>
+	{% else %}<p class="text-muted">{{ _("No books on loan.") }}</p>{% endif %}
+
+	{% if data.fines %}
+	<h4 class="mt-4">{{ _("Unpaid fines") }}</h4>
+	<table class="table"><tbody>
+	{% for f in data.fines %}
+		<tr><td>{{ f.book_title }}</td><td>{{ f.overdue_days }} {{ _("days") }}</td><td>₹{{ f.outstanding_amount }}</td></tr>
+	{% endfor %}
+	</tbody></table>
+	{% endif %}
+
+	{% if data.recommendations %}
+	<h4 class="mt-4">{{ _("Recommended for you") }}</h4>
+	<ul>{% for b in data.recommendations %}
+		<li>{{ b.title }} — {{ b.author }} <span class="text-muted">({{ b.available_copies or 0 }} {{ _("available") }})</span></li>
+	{% endfor %}</ul>
+	{% endif %}
+
+	<h4 class="mt-4">{{ _("Borrowing history") }}</h4>
+	{% if data.history %}
+	<div class="table-responsive"><table class="table table-sm">
+		<thead><tr><th>{{ _("Book") }}</th><th>{{ _("Issued") }}</th><th>{{ _("Returned") }}</th><th>{{ _("Fine") }}</th></tr></thead>
+		<tbody>{% for l in data.history %}
+			<tr><td>{{ l.book_title }}</td><td>{{ frappe.format(l.issue_date, {"fieldtype": "Date"}) }}</td>
+			<td>{{ frappe.format(l.return_date, {"fieldtype": "Date"}) if l.return_date else l.status }}</td>
+			<td>{{ "₹" ~ l.fine_amount if l.fine_amount else "" }}</td></tr>
+		{% endfor %}</tbody></table></div>
+	{% else %}<p class="text-muted">{{ _("No past loans yet.") }}</p>{% endif %}
+{% endif %}
+
+	<h4 class="mt-4">{{ _("Search the catalogue") }}</h4>
+	<div class="d-flex mb-3" style="gap: 8px; flex-wrap: wrap;">
+		<input type="text" class="form-control catalogue-query" style="max-width: 320px" placeholder="{{ _('Title, author or ISBN') }}">
+		<select class="form-control catalogue-category" style="max-width: 240px">
+			<option value="">{{ _("All categories") }}</option>
+			{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+		</select>
+		<button class="btn btn-primary btn-search">{{ _("Search") }}</button>
+	</div>
+	<div class="catalogue-results"></div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+frappe.ready(() => {
+	const esc = frappe.utils.escape_html;
+	$(".btn-renew").on("click", function () {
+		const $btn = $(this);
+		frappe.call({ method: "btmhss_library.api.request_renewal", args: { book_loan: $btn.data("loan") }, btn: $btn })
+			.then(() => $btn.replaceWith(`<span class="text-muted">${__("Renewal requested")}</span>`));
+	});
+	const search = () => {
+		frappe.call("btmhss_library.api.search_catalogue", {
+			query: $(".catalogue-query").val(), category: $(".catalogue-category").val(),
+		}).then(({ message }) => {
+			const rows = (message || []).map((b) => `<tr><td>${esc(b.title)}</td><td>${esc(b.author)}</td>
+				<td>${esc(b.category || "")}</td><td>${b.available_copies || 0} / ${b.total_copies || 0}</td></tr>`).join("");
+			$(".catalogue-results").html(rows
+				? `<div class="table-responsive"><table class="table table-sm"><thead><tr><th>${__("Title")}</th><th>${__("Author")}</th><th>${__("Category")}</th><th>${__("Available")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+				: `<p class="text-muted">${__("No books found.")}</p>`);
+		});
+	};
+	$(".btn-search").on("click", search);
+	$(".catalogue-query").on("keydown", (e) => e.key === "Enter" && search());
+});
+</script>
+{% endblock %}

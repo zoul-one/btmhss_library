@@ -279,3 +279,41 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# ---------------------------------------------------------------- BTMHSS Library
+# Roles, default settings and book categories are created on install
+after_install = "btmhss_library.setup.install.after_install"
+after_migrate = "btmhss_library.setup.install.ensure_roles"
+
+# Members who log in to the portal only ever see their own records
+permission_query_conditions = {
+	"Library Member": "btmhss_library.permissions.member_query",
+	"Book Loan": "btmhss_library.permissions.loan_query",
+	"Library Fine": "btmhss_library.permissions.fine_query",
+	"Fine Payment": "btmhss_library.permissions.payment_query",
+	"Renewal Request": "btmhss_library.permissions.renewal_query",
+	"Membership Renewal": "btmhss_library.permissions.membership_renewal_query",
+	"Book Reservation": "btmhss_library.permissions.reservation_query",
+}
+has_permission = {
+	"Library Member": "btmhss_library.permissions.has_member_permission",
+	"Book Loan": "btmhss_library.permissions.has_member_permission",
+	"Library Fine": "btmhss_library.permissions.has_member_permission",
+	"Fine Payment": "btmhss_library.permissions.has_member_permission",
+	"Renewal Request": "btmhss_library.permissions.has_member_permission",
+	"Membership Renewal": "btmhss_library.permissions.has_member_permission",
+	"Book Reservation": "btmhss_library.permissions.has_member_permission",
+}
+
+# Daily jobs. Run `bench enable-scheduler` on the site.
+scheduler_events = {
+	"cron": {
+		# 00:30 - fines, membership expiry
+		"30 0 * * *": ["btmhss_library.tasks.daily_maintenance"],
+		# 08:00 - Day 13 reminders, overdue notices, Day 364 renewal alerts
+		"0 8 * * *": ["btmhss_library.tasks.daily_notifications"],
+	}
+}
+
+# Portal: logged-in members land on /library
+role_home_page = {"Library Member": "library"}

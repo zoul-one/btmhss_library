@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-11-30 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_loans",
+  "max_books",
+  "max_books_teacher",
+  "loan_days",
+  "reminder_day",
+  "column_break_1",
+  "fine_per_day",
+  "block_borrowing_fine_above",
+  "section_renewal",
+  "max_renewals",
+  "renewal_period_from",
+  "column_break_2",
+  "allow_overdue_renewal",
+  "section_membership",
+  "membership_validity_days",
+  "renewal_alert_day",
+  "column_break_3",
+  "reset_sequence_yearly",
+  "section_notifications",
+  "enable_email_notifications",
+  "library_name",
+  "column_break_4",
+  "library_email"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_loans",
+   "fieldtype": "Section Break",
+   "label": "Loan rules"
+  },
+  {
+   "fieldname": "max_books",
+   "fieldtype": "Int",
+   "label": "Maximum books per member",
+   "default": "2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "max_books_teacher",
+   "fieldtype": "Int",
+   "label": "Maximum books per teacher",
+   "default": "2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "loan_days",
+   "fieldtype": "Int",
+   "label": "Loan period (days, issue date = Day 1)",
+   "default": "14",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reminder_day",
+   "fieldtype": "Int",
+   "label": "Send due reminder on day",
+   "default": "13",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fine_per_day",
+   "fieldtype": "Currency",
+   "label": "Fine per book per day",
+   "default": "5",
+   "reqd": 1
+  },
+  {
+   "fieldname": "block_borrowing_fine_above",
+   "fieldtype": "Currency",
+   "label": "Block borrowing when unpaid fines exceed",
+   "default": "0",
+   "description": "0 = never block for unpaid fines"
+  },
+  {
+   "fieldname": "section_renewal",
+   "fieldtype": "Section Break",
+   "label": "Book renewal"
+  },
+  {
+   "fieldname": "max_renewals",
+   "fieldtype": "Int",
+   "label": "Maximum renewals per loan",
+   "default": "1"
+  },
+  {
+   "fieldname": "renewal_period_from",
+   "fieldtype": "Select",
+   "label": "New loan period starts from",
+   "options": "Previous Due Date\nRenewal Date",
+   "default": "Previous Due Date"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allow_overdue_renewal",
+   "fieldtype": "Check",
+   "label": "Allow renewal of overdue books",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_membership",
+   "fieldtype": "Section Break",
+   "label": "Membership"
+  },
+  {
+   "fieldname": "membership_validity_days",
+   "fieldtype": "Int",
+   "label": "Non-student validity (days)",
+   "default": "365",
+   "reqd": 1
+  },
+  {
+   "fieldname": "renewal_alert_day",
+   "fieldtype": "Int",
+   "label": "Send renewal alert on day",
+   "default": "364",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reset_sequence_yearly",
+   "fieldtype": "Check",
+   "label": "Restart T and G numbers every year",
+   "default": "0",
+   "description": "Off: T001/2026, T002/2027. On: T001/2026, T001/2027."
+  },
+  {
+   "fieldname": "section_notifications",
+   "fieldtype": "Section Break",
+   "label": "Notifications"
+  },
+  {
+   "fieldname": "enable_email_notifications",
+   "fieldtype": "Check",
+   "label": "Send email notifications",
+   "default": "1"
+  },
+  {
+   "fieldname": "library_name",
+   "fieldtype": "Data",
+   "label": "Library name",
+   "default": "BTMHSS Library"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "library_email",
+   "fieldtype": "Data",
+   "label": "Reply-to email",
+   "options": "Email"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-30 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "BTMHSS Library",
+ "name": "Library Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Library Administrator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Librarian",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}
