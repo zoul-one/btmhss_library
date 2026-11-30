@@ -13,6 +13,14 @@ bench --site <site> enable-scheduler
 
 Then configure an outgoing **Email Account** and review **Library Settings**.
 
+### Navigation
+
+- **Apps screen**: a *BTMHSS Library* tile with the app logo, visible to library staff (Librarian, Library Administrator, Library Management, System Manager).
+- **Dock**: a *Library* entry on the left rail.
+- **Sidebar** (`/desk/btmhss-library`): Library Desk, Book Loans, Members, Books, Book Copies, then Circulation, Fines, Membership, Reports and Setup sections.
+
+After pulling, run `bench --site <site> migrate` and `bench build --app btmhss_library` so the sidebar, dock and logo load.
+
 ### Where things are
 
 | Path | What |
@@ -26,6 +34,8 @@ Then configure an outgoing **Email Account** and review **Library Settings**.
 | `/app/library-desk` | Barcode issue/return screen |
 | `btmhss_library/btmhss_library/report/` | 6 script reports |
 | `/library` | Member portal |
+| `btmhss_library/btmhss_library/sidebar/` and `btmhss_library/dock/` | Sidebar and left-rail entry |
+| `btmhss_library/public/images/btmhss_library_logo.svg` | App logo |
 | `TASKS.md` | Development task list with status |
 
 ### Tests

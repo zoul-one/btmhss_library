@@ -113,6 +113,16 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8.8 **[to do]** | Workspace "Library" with shortcuts, Number Cards and Dashboard Charts; export it to the app with `bench export-fixtures` or Developer Mode | Workspace | Management sees one-screen overview |
 | T8.9 | Excel/PDF export | Built into Frappe report view | Export buttons work |
 
+## 8A. Navigation (P1, 1 day)
+
+| ID | Task | Files | Done when |
+| --- | --- | --- | --- |
+| T8A.1 **[code included]** | App logo (SVG) | `public/images/btmhss_library_logo.svg` | Logo shows on the Apps screen |
+| T8A.2 **[code included]** | Apps-screen tile, staff only | `hooks.add_to_apps_screen`, `permissions.has_app_permission` | Librarian sees the tile; portal members don't |
+| T8A.3 **[code included]** | Left-rail Dock entry "Library" | `dock/btmhss_library/btmhss_library.json` | Rail shows Library |
+| T8A.4 **[code included]** | Sidebar with every library DocType, the Library Desk page, 6 reports and the member portal link | `btmhss_library/sidebar/btmhss_library/btmhss_library.json` | All documents open from the sidebar |
+| T8A.5 **[to do]** | To change the sidebar later: edit it on a developer-mode site and export, so the JSON stays in git | Desk › Sidebar | Change visible after migrate |
+
 ## 9. Data migration (P1, runs in parallel)
 
 | ID | Task | Files | Done when |

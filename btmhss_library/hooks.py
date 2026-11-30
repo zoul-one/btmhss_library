@@ -11,15 +11,18 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "btmhss_library",
-# 		"logo": "/assets/btmhss_library/logo.png",
-# 		"title": "BTMHSS Library",
-# 		"route": "/btmhss_library",
-# 		"has_permission": "btmhss_library.api.permission.has_app_permission",
-# 	}
-# ]
+app_logo_url = "/assets/btmhss_library/images/btmhss_library_logo.svg"
+app_home = "/desk/btmhss-library"
+
+add_to_apps_screen = [
+	{
+		"name": "btmhss_library",
+		"logo": app_logo_url,
+		"title": "BTMHSS Library",
+		"route": app_home,
+		"has_permission": "btmhss_library.permissions.has_app_permission",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to

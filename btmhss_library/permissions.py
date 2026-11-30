@@ -62,3 +62,8 @@ def has_member_permission(doc, ptype=None, user=None):
 		return True
 	owner_id = doc.name if doc.doctype == "Library Member" else doc.get("member")
 	return owner_id in _my_ids(user)
+
+
+def has_app_permission():
+	"""Show the BTMHSS Library tile on the Apps screen to library staff only."""
+	return bool(STAFF & set(frappe.get_roles(frappe.session.user)))
