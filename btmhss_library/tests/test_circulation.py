@@ -141,3 +141,44 @@ class TestCirculation(FrappeTestCase):
 			frappe.get_doc(
 				{"doctype": "Book Loan", "member": member.name, "book_copy": self.copies[2]}
 			).insert()
+
+
+class TestMembershipApplication(FrappeTestCase):
+	def test_approval_creates_member_with_generated_id(self):
+		frappe.db.set_single_value("Library Settings", "enable_email_notifications", 0)
+		application = frappe.get_doc(
+			{
+				"doctype": "Membership Application",
+				"applicant_category": "General Public",
+				"full_name": "Applicant One",
+				"mobile": "+91 98470 66666",
+				"email": "applicant.one@example.com",
+				"address": "Thurayur",
+				"declaration": 1,
+			}
+		).insert()
+		self.assertEqual(application.status, "Pending")
+		self.assertEqual(application.mobile, "9847066666")
+
+		member_id = application.approve(send_welcome=0)
+		application.reload()
+		self.assertEqual(application.status, "Approved")
+		self.assertEqual(application.library_member, member_id)
+		self.assertTrue(member_id.startswith("G") and "/" in member_id)
+		member = frappe.get_doc("Library Member", member_id)
+		self.assertEqual(member.status, "Active")
+		self.assertTrue(member.valid_until)
+
+	def test_duplicate_pending_application_is_refused(self):
+		data = {
+			"doctype": "Membership Application",
+			"applicant_category": "General Public",
+			"full_name": "Applicant Two",
+			"mobile": "9847077777",
+			"email": "applicant.two@example.com",
+			"address": "Thurayur",
+			"declaration": 1,
+		}
+		frappe.get_doc(data).insert()
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(data).insert()

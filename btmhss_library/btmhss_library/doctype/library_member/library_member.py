@@ -9,7 +9,7 @@ from frappe.model.document import Document
 from frappe.model.naming import getseries
 from frappe.utils import cint, getdate, today
 
-from btmhss_library.notifications import notify
+from btmhss_library.notifications import email_welcome_pack, notify
 from btmhss_library.utils import ADMIN_ROLES, NON_STUDENT, STAFF_ROLES, compute_valid_until, get_settings
 
 PROFILE_FIELDS = (
@@ -133,7 +133,8 @@ class LibraryMember(Document):
 				frappe.throw(_("Row {0}: {1} is not a student member.").format(row.idx, row.student))
 
 	def after_insert(self):
-		notify("registration", self)
+		if not self.flags.skip_registration_email:
+			notify("registration", self)
 
 	# ------------------------------------------------------------ actions
 	@frappe.whitelist()
@@ -196,12 +197,20 @@ class LibraryMember(Document):
 
 	@frappe.whitelist()
 	def create_portal_user(self):
-		frappe.only_for(STAFF_ROLES)
+		"""Create (or link) the login and send the welcome pack with card and set-password link."""
+		return self.send_welcome_pack()
+
+	def ensure_portal_user(self):
+		"""Return (user, created). Never sends Frappe's own welcome email; the welcome pack does that."""
 		if not self.email:
 			frappe.throw(_("Add an email ID first."))
-		user = frappe.db.get_value("User", {"email": self.email})
+		user = self.user or frappe.db.get_value("User", {"email": self.email})
+		created = False
 		if user:
-			frappe.get_doc("User", user).add_roles("Library Member")
+			user_doc = frappe.get_doc("User", user)
+			if "Library Member" not in frappe.get_roles(user):
+				user_doc.flags.ignore_permissions = True
+				user_doc.add_roles("Library Member")
 		else:
 			user = (
 				frappe.get_doc(
@@ -211,12 +220,41 @@ class LibraryMember(Document):
 						"first_name": self.full_name,
 						"mobile_no": self.mobile,
 						"user_type": "Website User",
-						"send_welcome_email": 1,
+						"send_welcome_email": 0,
 						"roles": [{"role": "Library Member"}],
 					}
 				)
 				.insert(ignore_permissions=True)
 				.name
 			)
-		self.db_set("user", user)
+			created = True
+		if self.user != user:
+			self.db_set("user", user)
+		return user, created
+
+	@frappe.whitelist()
+	def send_welcome_pack(self):
+		"""Email the digital membership card, portal URL and login details.
+
+		A new login gets a set-password link; an existing login is told to use its password.
+		"""
+		frappe.only_for(STAFF_ROLES)
+		if self.status not in ("Active",):
+			frappe.throw(_("Only an active membership can receive a membership card."))
+		user, created = self.ensure_portal_user()
+		reset_link = make_set_password_link(user) if created else None
+		email_welcome_pack(self, user, reset_link)
 		return user
+
+
+def make_set_password_link(user):
+	"""A one-time link to set the password (Frappe's own reset flow, without its email)."""
+	user_doc = frappe.get_doc("User", user)
+	for method in ("_reset_password", "reset_password"):
+		fn = getattr(user_doc, method, None)
+		if callable(fn):
+			try:
+				return fn(send_email=False)
+			except TypeError:
+				continue
+	return frappe.utils.get_url("/login#forgot")

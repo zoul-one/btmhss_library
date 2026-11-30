@@ -2,6 +2,7 @@
 
 import frappe
 from frappe import _
+from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, cint, flt, today
 
 from btmhss_library.utils import (
@@ -284,7 +285,7 @@ PROFILE_FIELDS = (
 )
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_session_info():
 	"""Who is using the Vue app, and which areas they may open."""
 	user = frappe.session.user
@@ -306,12 +307,14 @@ def get_session_info():
 		"member_status": details and details.status,
 		"can_issue": bool(roles & set(STAFF_ROLES)),
 		"can_view_dashboard": bool(roles & {*STAFF_ROLES, "Library Management"}),
-		"has_desk_access": frappe.db.get_value("User", user, "user_type") == "System User",
+		"has_desk_access": user != "Guest"
+		and frappe.db.get_value("User", user, "user_type") == "System User",
+		"is_guest": user == "Guest",
 		"library_name": frappe.db.get_single_value("Library Settings", "library_name") or "BTMHSS Library",
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_categories():
 	return frappe.get_all(
 		"Book Category",
@@ -480,4 +483,74 @@ def get_my_fines():
 		"payments": payments,
 		"outstanding_total": sum(flt(f.outstanding_amount) for f in fines),
 		"fine_per_day": flt(frappe.db.get_single_value("Library Settings", "fine_per_day")),
+	}
+
+
+# ------------------------------------------------------------------ membership application (public)
+APPLICATION_FIELDS = (
+	"applicant_category",
+	"full_name",
+	"date_of_birth",
+	"mobile",
+	"email",
+	"address",
+	"admission_number",
+	"admission_year",
+	"child_name",
+	"child_admission_number",
+	"child_admission_year",
+	"designation",
+	"department",
+	"teacher_joining_date",
+	"occupation",
+	"educational_qualification",
+	"academic_interests",
+	"favourite_authors",
+	"reading_habits",
+	"declaration",
+)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=60 * 60)
+def submit_membership_application(application):
+	"""Public form: anyone can apply; staff approve it in the desk."""
+	data = frappe.parse_json(application) or {}
+	doc = frappe.new_doc("Membership Application")
+	doc.update({k: data.get(k) for k in APPLICATION_FIELDS if data.get(k) not in (None, "")})
+	doc.status = "Pending"
+	for category in data.get("preferred_categories") or []:
+		if frappe.db.exists("Book Category", category):
+			doc.append("preferred_categories", {"book_category": category})
+	doc.flags.ignore_permissions = True
+	doc.insert()
+	return {"name": doc.name, "email": doc.email}
+
+
+@frappe.whitelist()
+def get_my_card():
+	from frappe.utils import get_url
+
+	from btmhss_library.utils import membership_qr_svg
+
+	doc = frappe.get_doc("Library Member", _require_member())
+	return {
+		"name": doc.name,
+		"full_name": doc.full_name,
+		"category": doc.member_category,
+		"status": doc.status,
+		"valid_until": doc.valid_until,
+		"joining_date": doc.joining_date,
+		"qr": membership_qr_svg(doc.name, scale=6),
+		"pdf_url": get_url(
+			"/api/method/frappe.utils.print_format.download_pdf?"
+			+ frappe.utils.urlencode(
+				{
+					"doctype": "Library Member",
+					"name": doc.name,
+					"format": "Membership Card",
+					"no_letterhead": 1,
+				}
+			)
+		),
 	}

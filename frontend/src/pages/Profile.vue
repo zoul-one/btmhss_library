@@ -40,7 +40,9 @@ const card = computed(() => profile.data && { ...profile.data, category: profile
     </template>
 
     <template v-if="profile.data">
-      <MembershipCard :member="card" />
+      <RouterLink :to="{ name: 'Card' }" class="block" aria-label="Open my membership card">
+        <MembershipCard :member="card" />
+      </RouterLink>
       <p class="-mt-6 text-sm text-ink-gray-5">
         Member since {{ formatDate(profile.data.joining_date) }}. Your name and ID can only be changed by the librarian.
       </p>

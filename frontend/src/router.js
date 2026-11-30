@@ -10,6 +10,8 @@ const routes = [
   { path: '/profile', name: 'Profile', component: () => import('./pages/Profile.vue'), meta: { member: true } },
   { path: '/desk', name: 'Desk', component: () => import('./pages/Desk.vue'), meta: { issue: true } },
   { path: '/dashboard', name: 'Dashboard', component: () => import('./pages/Dashboard.vue'), meta: { dashboard: true } },
+  { path: '/apply', name: 'Apply', component: () => import('./pages/Apply.vue'), meta: { public: true, bare: true } },
+  { path: '/card', name: 'Card', component: () => import('./pages/Card.vue'), meta: { member: true } },
   { path: '/no-membership', name: 'NoMembership', component: () => import('./pages/NoMembership.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
@@ -18,6 +20,11 @@ export const router = createRouter({ history: createWebHistory('/library'), rout
 
 router.beforeEach(async (to) => {
   await loadSession()
+  if (session.is_guest) {
+    if (to.meta.public) return
+    window.location.href = `/login?redirect-to=${encodeURIComponent('/library' + to.fullPath)}`
+    return false
+  }
   if (to.meta.member && !session.member) return to.name === 'Home' ? homeRoute() : { name: 'NoMembership' }
   if (to.meta.issue && !session.can_issue) return homeRoute()
   if (to.meta.dashboard && !session.can_view_dashboard) return homeRoute()

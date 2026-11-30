@@ -10,10 +10,6 @@ if (window.library_session) session.loaded = true
 export async function loadSession() {
   if (session.loaded) return session
   const response = await fetch('/api/v2/method/btmhss_library.api.get_session_info')
-  if (response.status === 403 || response.status === 401) {
-    window.location.href = `/login?redirect-to=${encodeURIComponent(window.location.pathname)}`
-    return session
-  }
   const { data } = await response.json()
   Object.assign(session, data, { loaded: true })
   return session

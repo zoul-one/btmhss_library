@@ -16,6 +16,7 @@ import { logout, session } from '@/session'
       description="Your login isn't linked to a library membership yet. Please ask the librarian to link it, or register at the library desk."
     >
       <div class="mt-2 flex gap-2">
+        <Button variant="solid" label="Apply for membership" :route="{ name: 'Apply' }" />
         <Button label="Browse catalogue" :route="{ name: 'Catalogue' }" />
         <Button variant="ghost" label="Log out" @click="logout" />
       </div>

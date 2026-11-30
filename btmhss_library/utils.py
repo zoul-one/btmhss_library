@@ -117,3 +117,33 @@ def update_book_counts(book):
 		},
 		update_modified=False,
 	)
+
+
+def membership_qr_svg(text, scale=4):
+	"""QR code as an SVG data URI (pyqrcode ships with Frappe; SVG needs no extra libraries)."""
+	import base64
+	import io
+
+	try:
+		import pyqrcode
+
+		buffer = io.BytesIO()
+		pyqrcode.create(str(text), error="M").svg(
+			buffer, scale=scale, xmldecl=False, module_color="#0b4a44", background="#ffffff", quiet_zone=2
+		)
+		return "data:image/svg+xml;base64," + base64.b64encode(buffer.getvalue()).decode()
+	except Exception:
+		frappe.log_error(title="Membership QR failed")
+		return ""
+
+
+def library_banner_data_uri():
+	"""The Vangmayam banner embedded as a data URI, so PDFs never need to fetch it over HTTP."""
+	import base64
+	import os
+
+	path = frappe.get_app_path("btmhss_library", "public", "images", "vangmayam_banner.jpg")
+	if not os.path.exists(path):
+		return ""
+	with open(path, "rb") as fh:
+		return "data:image/jpeg;base64," + base64.b64encode(fh.read()).decode()

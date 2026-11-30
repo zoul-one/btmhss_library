@@ -135,6 +135,16 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8B.6 **[code included]** | Old `/app/library-desk` Page kept as a redirect to `/library/desk`, so bookmarks don't break | `page/library_desk/*` | Opening the old URL lands on the new desk |
 | T8B.5 **[to do]** | Test on the live site with real members and a USB scanner | — | Librarian signs off |
 
+## 8C. Membership applications (P2, 3 days)
+
+| ID | Task | Files | Done when |
+| --- | --- | --- | --- |
+| T8C.1 **[code included]** | **Membership Application** DocType with validation and duplicate checks | `doctype/membership_application/*` | Second pending application with same email is refused |
+| T8C.2 **[code included]** | Public form `/library/apply` (rate-limited, 5 per hour per visitor) | `Apply.vue`, `api.submit_membership_application`, `www/library.py` | A guest can apply without logging in |
+| T8C.3 **[code included]** | Approve → member + ID + portal login + welcome pack; Reject → reason emailed | `membership_application.py`, `library_member.send_welcome_pack` | Approval test passes |
+| T8C.4 **[code included]** | Digital card: print format (CR80, QR), `/library/card` page, inline email card | `print_format/membership_card`, `Card.vue`, `notifications.email_welcome_pack` | PDF attached to the welcome email |
+| T8C.5 **[to do]** | Set `host_name`, configure outgoing email, send a real test application end to end | Site config | Applicant receives card and can log in |
+
 ## 9. Data migration (P1, runs in parallel)
 
 | ID | Task | Files | Done when |

@@ -323,3 +323,11 @@ role_home_page = {"Library Member": "library"}
 website_route_rules = [
 	{"from_route": "/library/<path:app_path>", "to_route": "library"},
 ]
+
+# Jinja helpers used by the "Membership Card" print format
+jinja = {
+	"methods": [
+		"btmhss_library.utils.membership_qr_svg",
+		"btmhss_library.utils.library_banner_data_uri",
+	],
+}

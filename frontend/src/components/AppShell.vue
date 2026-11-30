@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   Avatar,
   DesktopShell,
@@ -18,6 +19,8 @@ import { logout, session } from '@/session'
 import LibraryBanner from './LibraryBanner.vue'
 
 const { isDesktop } = useScreen()
+const route = useRoute()
+const bare = computed(() => route.meta.bare || session.is_guest)
 const { toggleColorScheme, resolvedColorScheme } = useColorScheme()
 const logo = '/assets/btmhss_library/images/btmhss_library_logo.svg'
 
@@ -26,6 +29,7 @@ const memberItems = [
   { label: 'Catalogue', icon: 'lucide-library', route: { name: 'Catalogue' } },
   { label: 'History', icon: 'lucide-history', route: { name: 'History' } },
   { label: 'Fines', icon: 'lucide-receipt-indian-rupee', route: { name: 'Fines' } },
+  { label: 'My card', icon: 'lucide-id-card', route: { name: 'Card' } },
   { label: 'Profile', icon: 'lucide-user-round', route: { name: 'Profile' } },
 ]
 
@@ -40,7 +44,7 @@ const staffItems = computed(() =>
 
 const mobileItems = computed(() => {
   if (session.member) {
-    const items = memberItems.filter((i) => i.label !== 'Fines')
+    const items = memberItems.filter((i) => !['Fines', 'My card'].includes(i.label))
     if (session.can_issue) items.splice(2, 1, staffItems.value[0])
     return items
   }
@@ -64,7 +68,10 @@ const menuItems = computed(() => [
 
 <template>
   <div class="h-screen w-full bg-surface-base text-ink-gray-8">
-    <DesktopShell v-if="isDesktop">
+    <div v-if="bare" class="h-full overflow-y-auto bg-surface-gray-1">
+      <RouterView :key="$route.fullPath" />
+    </div>
+    <DesktopShell v-else-if="isDesktop">
       <template #sidebar>
         <Sidebar width="15rem" class="border-r">
           <SidebarHeader
