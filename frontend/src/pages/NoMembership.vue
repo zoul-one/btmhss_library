@@ -2,12 +2,14 @@
 import { Button } from 'frappe-ui'
 import AppHeader from '@/components/AppHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import LibraryBanner from '@/components/LibraryBanner.vue'
 import { logout, session } from '@/session'
 </script>
 
 <template>
   <AppHeader title="BTMHSS Library" />
-  <div class="mx-auto max-w-lg px-3 pt-10">
+  <div class="mx-auto max-w-2xl px-3 pt-8">
+    <LibraryBanner />
     <EmptyState
       icon="lucide-id-card"
       :title="`Hello ${session.full_name || ''}`"

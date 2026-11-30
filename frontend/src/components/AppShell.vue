@@ -15,6 +15,7 @@ import {
 } from 'frappe-ui'
 import { useScreen } from '@/composables/useScreen'
 import { logout, session } from '@/session'
+import LibraryBanner from './LibraryBanner.vue'
 
 const { isDesktop } = useScreen()
 const { toggleColorScheme, resolvedColorScheme } = useColorScheme()
@@ -72,6 +73,9 @@ const menuItems = computed(() => [
             :logo="logo"
             :menu-items="menuItems"
           />
+          <RouterLink :to="{ name: session.member ? 'Home' : 'Catalogue' }" class="mx-2 mb-1 mt-0.5 block" aria-label="Home">
+            <LibraryBanner variant="sidebar" />
+          </RouterLink>
           <ScrollArea class="min-h-0 flex-1" viewport-class="px-2 pt-0.5 pb-10">
             <SidebarSection v-if="session.member" label="My library">
               <div class="space-y-0.5">

@@ -6,6 +6,7 @@ import BookCover from '@/components/BookCover.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoanItem from '@/components/LoanItem.vue'
 import MembershipCard from '@/components/MembershipCard.vue'
+import LibraryBanner from '@/components/LibraryBanner.vue'
 import { daysUntil, errorText, formatDate, method, money } from '@/utils'
 import { useScreen } from '@/composables/useScreen'
 
@@ -61,6 +62,7 @@ async function cancelReservation(name) {
     </template>
 
     <template v-else>
+      <LibraryBanner />
       <div>
         <h1 class="text-3xl-semibold text-ink-gray-9">{{ greeting }}, {{ firstName }}</h1>
         <p class="mt-1.5 text-p-base text-ink-gray-5">
