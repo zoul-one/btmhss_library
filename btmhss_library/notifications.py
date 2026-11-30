@@ -9,11 +9,7 @@ from frappe.utils import cint, formatdate
 
 from btmhss_library.utils import get_renewal_fee, get_settings
 
-CREDIT_HTML = (
-	'<p style="margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af">'
-	"&copy; BTMHSS Thurayur</p>"
-)
-FOOTER = "<p>Thank you for being a member of {{ library_name }}.</p>" + CREDIT_HTML
+FOOTER = "<p>Thank you for being a member of {{ library_name }}.</p>"
 
 TEMPLATES = {
 	"registration": (
@@ -206,7 +202,6 @@ search the catalogue and open your card any time at <a href="{card_page}">{card_
 <p style="margin:18px 0 0 0;font-size:13px;color:#4b5563">Rules: up to 2 books at a time, 14 days per loan,
 ₹5 per book per day after the due date.</p>
 <p>Happy reading!<br>{_library_name()}</p>
-{CREDIT_HTML}
 </div>"""
 	frappe.sendmail(
 		recipients=[member.email],
@@ -228,7 +223,7 @@ def send_application_received(application):
 			message=f"""<p>Dear {frappe.utils.escape_html(application.full_name)},</p>
 <p>Thank you for applying for {application.applicant_category} membership. Your reference number is
 <b>{application.name}</b>. The librarian will review it and you will get an email with your membership card
-and login details once it is approved.</p><p>{_library_name()}</p>{CREDIT_HTML}""",
+and login details once it is approved.</p><p>{_library_name()}</p>""",
 			reply_to=_reply_to(),
 			reference_doctype=application.doctype,
 			reference_name=application.name,
@@ -261,7 +256,7 @@ def send_application_rejected(application):
 			message=f"""<p>Dear {frappe.utils.escape_html(application.full_name)},</p>
 <p>We are sorry, we could not approve your membership application.</p>
 <p><b>Reason:</b> {frappe.utils.escape_html(application.rejection_reason or "")}</p>
-<p>Please contact the library if you have questions.</p><p>{_library_name()}</p>{CREDIT_HTML}""",
+<p>Please contact the library if you have questions.</p><p>{_library_name()}</p>""",
 			reply_to=_reply_to(),
 			reference_doctype=application.doctype,
 			reference_name=application.name,

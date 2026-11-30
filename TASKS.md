@@ -145,13 +145,12 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8C.4 **[code included]** | Digital card: print format (CR80, QR), `/library/card` page, inline email card | `print_format/membership_card`, `Card.vue`, `notifications.email_welcome_pack` | PDF attached to the welcome email |
 | T8C.5 **[to do]** | Set `host_name`, configure outgoing email, send a real test application end to end | Site config | Applicant receives card and can log in |
 
-## 8D. Renewal fees, workspace counts, credits (P2, 1 day)
+## 8D. Renewal fees and workspace counts (P2, 1 day)
 
 | ID | Task | Files | Done when |
 | --- | --- | --- | --- |
 | T8D.1 **[code included]** | Renewal fee: default + per-category table in Library Settings; auto-filled on renewal, can be waived; shown in emails and the portal | `membership_renewal_fee`, `library_settings`, `membership_renewal`, `utils.get_renewal_fee` | `TestRenewalFee` passes |
 | T8D.2 **[code included]** | Workspace counts fixed (Frappe drops 5-item filters); Unpaid Fines counts Unpaid + Partly Paid; new Paid Fines shortcut | `workspace/btmhss_library` | Counts match the fine list |
-| T8D.3 **[code included]** | © BTMHSS Thurayur and Zoul Technologies Pvt Ltd (zoul.one) in the app footer and workspace; © BTMHSS Thurayur in email footers | `AppFooter.vue`, `notifications.py`, workspace | Visible on every page |
 | T8D.4 **[to do]** | Enter the actual fees in Library Settings | Desk | Renew dialog shows the right fee |
 
 ## 9. Data migration (P1, runs in parallel)

@@ -89,7 +89,3 @@ pre-commit install
 ### License
 
 mit
-
----
-
-© BTMHSS Thurayur · [Zoul Technologies Pvt Ltd](https://www.zoul.one/)
