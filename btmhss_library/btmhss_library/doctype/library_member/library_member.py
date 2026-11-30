@@ -171,13 +171,16 @@ class LibraryMember(Document):
 		return alumni.name
 
 	@frappe.whitelist()
-	def renew_membership(self, fee=0, receipt_number=None):
+	def renew_membership(self, fee=None, receipt_number=None, fee_waived=0, mode_of_payment="Cash"):
+		"""Renew for another period. An empty fee is filled from Library Settings for this category."""
 		frappe.only_for(STAFF_ROLES)
 		renewal = frappe.get_doc(
 			{
 				"doctype": "Membership Renewal",
 				"member": self.name,
 				"fee": fee,
+				"fee_waived": cint(fee_waived),
+				"mode_of_payment": mode_of_payment,
 				"receipt_number": receipt_number,
 			}
 		).insert()
@@ -258,3 +261,12 @@ def make_set_password_link(user):
 			except TypeError:
 				continue
 	return frappe.utils.get_url("/login#forgot")
+
+
+@frappe.whitelist()
+def get_member_renewal_fee(member):
+	"""Fee the renew dialog should show for this member."""
+	from btmhss_library.utils import get_renewal_fee
+
+	frappe.only_for(STAFF_ROLES)
+	return get_renewal_fee(frappe.db.get_value("Library Member", member, "member_category"))

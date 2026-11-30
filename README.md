@@ -41,6 +41,10 @@ Alumni who were students keep their old borrowing history: approval converts the
 
 Email needs a working outgoing Email Account. Set the site's public address (`bench --site <site> set-config host_name https://library.example.org`) so links and images in emails work outside the school network.
 
+### Membership renewal fees
+
+Non-student memberships (Alumni, Teacher, Parent, General Public) are charged a renewal fee. Set it in **Library Settings → Membership renewal fees**: a default fee, plus an optional row per category that overrides it. **Renew Membership** on a member pre-fills the fee for that category (it can be changed or waived), and renewal reminder and expiry emails state the fee. Students are never charged.
+
 ### Navigation
 
 - **Apps screen**: a *BTMHSS Library* tile with the app logo, visible to library staff (Librarian, Library Administrator, Library Management, System Manager).
@@ -85,3 +89,7 @@ pre-commit install
 ### License
 
 mit
+
+---
+
+© BTMHSS Thurayur · [Zoul Technologies Pvt Ltd](https://www.zoul.one/)

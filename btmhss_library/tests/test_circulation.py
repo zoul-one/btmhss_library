@@ -182,3 +182,35 @@ class TestMembershipApplication(FrappeTestCase):
 		frappe.get_doc(data).insert()
 		with self.assertRaises(frappe.ValidationError):
 			frappe.get_doc(data).insert()
+
+
+class TestRenewalFee(FrappeTestCase):
+	def test_category_fee_overrides_default_and_waiver_is_zero(self):
+		from btmhss_library.utils import get_renewal_fee
+
+		settings = frappe.get_doc("Library Settings")
+		settings.renewal_fee_default = 100
+		settings.set("renewal_fees", [{"member_category": "General Public", "fee": 250}])
+		settings.enable_email_notifications = 0
+		settings.save()
+
+		self.assertEqual(get_renewal_fee("General Public"), 250)
+		self.assertEqual(get_renewal_fee("Alumni"), 100)
+		self.assertEqual(get_renewal_fee("Student"), 0)
+
+		member = frappe.get_doc(
+			{
+				"doctype": "Library Member",
+				"member_category": "General Public",
+				"full_name": "Fee Payer",
+				"mobile": "9847088888",
+				"email": "fee.payer@example.com",
+				"address": "Thurayur",
+			}
+		).insert()
+		charged = frappe.get_doc({"doctype": "Membership Renewal", "member": member.name}).insert()
+		self.assertEqual(charged.fee, 250)
+		waived = frappe.get_doc(
+			{"doctype": "Membership Renewal", "member": member.name, "fee_waived": 1}
+		).insert()
+		self.assertEqual(waived.fee, 0)

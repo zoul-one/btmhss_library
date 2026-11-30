@@ -4,9 +4,9 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, cint, flt, getdate, today
 
-from btmhss_library.utils import NON_STUDENT, compute_valid_until, get_settings
+from btmhss_library.utils import NON_STUDENT, compute_valid_until, get_renewal_fee, get_settings
 
 
 class MembershipRenewal(Document):
@@ -18,6 +18,10 @@ class MembershipRenewal(Document):
 			frappe.throw(_("Student memberships follow academic status and are not renewed."))
 		if member.status in ("Suspended", "Converted"):
 			frappe.throw(_("Cannot renew a {0} membership.").format(member.status))
+		if cint(self.fee_waived):
+			self.fee = 0
+		elif not flt(self.fee):
+			self.fee = get_renewal_fee(member.member_category)
 		self.old_valid_until = member.valid_until
 		start = getdate(self.renewal_date or today())
 		# renewing early adds a full period after the current expiry, so no days are lost

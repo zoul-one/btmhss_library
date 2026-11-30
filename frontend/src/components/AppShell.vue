@@ -16,6 +16,7 @@ import {
 } from 'frappe-ui'
 import { useScreen } from '@/composables/useScreen'
 import { logout, session } from '@/session'
+import AppFooter from './AppFooter.vue'
 import LibraryBanner from './LibraryBanner.vue'
 
 const { isDesktop } = useScreen()
@@ -70,6 +71,7 @@ const menuItems = computed(() => [
   <div class="h-screen w-full bg-surface-base text-ink-gray-8">
     <div v-if="bare" class="h-full overflow-y-auto bg-surface-gray-1">
       <RouterView :key="$route.fullPath" />
+      <AppFooter class="-mt-16" />
     </div>
     <DesktopShell v-else-if="isDesktop">
       <template #sidebar>
@@ -95,6 +97,7 @@ const menuItems = computed(() => [
               </div>
             </SidebarSection>
           </ScrollArea>
+          <AppFooter variant="sidebar" />
         </Sidebar>
       </template>
       <RouterView :key="$route.fullPath" />
@@ -102,6 +105,7 @@ const menuItems = computed(() => [
 
     <MobileShell v-else>
       <RouterView :key="$route.fullPath" />
+      <AppFooter class="-mt-16" />
       <template #nav>
         <MobileNav>
           <template v-for="item in mobileItems" :key="item.label">

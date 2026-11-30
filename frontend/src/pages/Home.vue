@@ -104,7 +104,9 @@ async function cancelReservation(name) {
           v-if="expiresSoon"
           theme="amber"
           :title="`Your membership ends on ${formatDate(data.member.valid_until)}`"
-          description="Renew it at the library desk to keep borrowing."
+          :description="data.member.renewal_fee
+            ? `Renew it at the library desk to keep borrowing. Renewal fee: ${money(data.member.renewal_fee)}.`
+            : 'Renew it at the library desk to keep borrowing.'"
         />
       </div>
 

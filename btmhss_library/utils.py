@@ -147,3 +147,14 @@ def library_banner_data_uri():
 		return ""
 	with open(path, "rb") as fh:
 		return "data:image/jpeg;base64," + base64.b64encode(fh.read()).decode()
+
+
+def get_renewal_fee(member_category, settings=None):
+	"""Renewal fee for a non-student category: the category's row in Library Settings, else the default."""
+	if member_category not in NON_STUDENT:
+		return 0
+	settings = settings or get_settings()
+	for row in settings.get("renewal_fees") or []:
+		if row.member_category == member_category:
+			return flt(row.fee)
+	return flt(settings.get("renewal_fee_default"))

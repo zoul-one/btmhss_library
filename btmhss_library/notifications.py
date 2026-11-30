@@ -7,9 +7,13 @@ later by implementing another `send_<channel>` function.
 import frappe
 from frappe.utils import cint, formatdate
 
-from btmhss_library.utils import get_settings
+from btmhss_library.utils import get_renewal_fee, get_settings
 
-FOOTER = "<p>Thank you for being a member of {{ library_name }}.</p>"
+CREDIT_HTML = (
+	'<p style="margin-top:28px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af">'
+	"&copy; BTMHSS Thurayur</p>"
+)
+FOOTER = "<p>Thank you for being a member of {{ library_name }}.</p>" + CREDIT_HTML
 
 TEMPLATES = {
 	"registration": (
@@ -58,13 +62,15 @@ Please pay it at the library desk.</p>""",
 		"{{ library_name }} - Your membership is due for renewal",
 		"""<p>Dear {{ member.full_name }},</p>
 <p>Your membership {{ member.name }} is valid until <b>{{ fmt(member.valid_until) }}</b>.
-Please renew it at the library to keep borrowing books.</p>""",
+Please renew it at the library to keep borrowing books.</p>
+{% if renewal_fee %}<p>Renewal fee for {{ member.member_category }} members: <b>Rs. {{ renewal_fee }}</b>, payable at the library desk.</p>{% endif %}""",
 	),
 	"expiry": (
 		"{{ library_name }} - Your membership has expired",
 		"""<p>Dear {{ member.full_name }},</p>
 <p>Your membership {{ member.name }} expired on {{ fmt(member.valid_until) }}.
-Your borrowing history is kept; renew at the library to borrow again.</p>""",
+Your borrowing history is kept; renew at the library to borrow again.</p>
+{% if renewal_fee %}<p>Renewal fee: <b>Rs. {{ renewal_fee }}</b>.</p>{% endif %}""",
 	),
 	"renewal_decision": (
 		"{{ library_name }} - Renewal request {{ doc.status|lower }}",
@@ -92,6 +98,7 @@ def notify(event, doc):
 			"settings": settings,
 			"library_name": settings.library_name or "BTMHSS Library",
 			"fmt": lambda d: formatdate(d, "dd-MM-yyyy"),
+			"renewal_fee": get_renewal_fee(member.member_category, settings),
 		}
 		subject_tpl, body_tpl = TEMPLATES[event]
 		frappe.sendmail(
@@ -199,6 +206,7 @@ search the catalogue and open your card any time at <a href="{card_page}">{card_
 <p style="margin:18px 0 0 0;font-size:13px;color:#4b5563">Rules: up to 2 books at a time, 14 days per loan,
 ₹5 per book per day after the due date.</p>
 <p>Happy reading!<br>{_library_name()}</p>
+{CREDIT_HTML}
 </div>"""
 	frappe.sendmail(
 		recipients=[member.email],
@@ -220,7 +228,7 @@ def send_application_received(application):
 			message=f"""<p>Dear {frappe.utils.escape_html(application.full_name)},</p>
 <p>Thank you for applying for {application.applicant_category} membership. Your reference number is
 <b>{application.name}</b>. The librarian will review it and you will get an email with your membership card
-and login details once it is approved.</p><p>{_library_name()}</p>""",
+and login details once it is approved.</p><p>{_library_name()}</p>{CREDIT_HTML}""",
 			reply_to=_reply_to(),
 			reference_doctype=application.doctype,
 			reference_name=application.name,
@@ -253,7 +261,7 @@ def send_application_rejected(application):
 			message=f"""<p>Dear {frappe.utils.escape_html(application.full_name)},</p>
 <p>We are sorry, we could not approve your membership application.</p>
 <p><b>Reason:</b> {frappe.utils.escape_html(application.rejection_reason or "")}</p>
-<p>Please contact the library if you have questions.</p><p>{_library_name()}</p>""",
+<p>Please contact the library if you have questions.</p><p>{_library_name()}</p>{CREDIT_HTML}""",
 			reply_to=_reply_to(),
 			reference_doctype=application.doctype,
 			reference_name=application.name,

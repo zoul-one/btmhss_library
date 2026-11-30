@@ -35,17 +35,35 @@ frappe.ui.form.on("Library Member", {
 
 		if (non_student && !["Suspended", "Converted"].includes(doc.status)) {
 			frm.add_custom_button(__("Renew Membership"), () => {
-				frappe.prompt(
-					[
-						{ fieldname: "fee", fieldtype: "Currency", label: __("Fee collected") },
-						{ fieldname: "receipt_number", fieldtype: "Data", label: __("Receipt number") },
-					],
-					(v) => frm.call("renew_membership", v).then((r) => {
-						frappe.msgprint(__("Renewed until {0}", [frappe.datetime.str_to_user(r.message)]));
-						frm.reload_doc();
-					}),
-					__("Renew Membership")
-				);
+				frappe
+					.call("btmhss_library.btmhss_library.doctype.library_member.library_member.get_member_renewal_fee", { member: doc.name })
+					.then(({ message: fee }) => {
+						const dialog = new frappe.ui.Dialog({
+							title: __("Renew Membership"),
+							fields: [
+								{
+									fieldtype: "HTML",
+									options: `<p class="text-muted">${__("{0} renewal fee from Library Settings: {1}", [
+										__(doc.member_category),
+										format_currency(fee),
+									])}</p>`,
+								},
+								{ fieldname: "fee_waived", fieldtype: "Check", label: __("Waive renewal fee") },
+								{ fieldname: "fee", fieldtype: "Currency", label: __("Fee collected"), default: fee, depends_on: "eval:!doc.fee_waived" },
+								{ fieldname: "mode_of_payment", fieldtype: "Select", label: __("Mode"), options: "Cash\nUPI\nOther", default: "Cash", depends_on: "eval:!doc.fee_waived" },
+								{ fieldname: "receipt_number", fieldtype: "Data", label: __("Receipt number"), depends_on: "eval:!doc.fee_waived" },
+							],
+							primary_action_label: __("Renew"),
+							primary_action(values) {
+								dialog.hide();
+								frm.call("renew_membership", values).then((r) => {
+									frappe.msgprint(__("Renewed until {0}", [frappe.datetime.str_to_user(r.message)]));
+									frm.reload_doc();
+								});
+							},
+						});
+						dialog.show();
+					});
 			}, __("Actions"));
 		}
 

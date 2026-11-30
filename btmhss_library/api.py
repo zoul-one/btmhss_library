@@ -12,6 +12,7 @@ from btmhss_library.utils import (
 	get_max_books,
 	get_member_ids,
 	get_outstanding_fines,
+	get_renewal_fee,
 	get_session_member,
 )
 
@@ -141,6 +142,7 @@ def get_my_library():
 			"valid_until": doc.valid_until,
 			"mobile": doc.mobile,
 			"email": doc.email,
+			"renewal_fee": get_renewal_fee(doc.member_category),
 		},
 		"current_loans": frappe.get_all(
 			"Book Loan",

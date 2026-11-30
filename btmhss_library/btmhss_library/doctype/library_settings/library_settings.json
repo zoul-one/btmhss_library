@@ -23,6 +23,9 @@
   "renewal_alert_day",
   "column_break_3",
   "reset_sequence_yearly",
+  "section_fees",
+  "renewal_fee_default",
+  "renewal_fees",
   "section_notifications",
   "enable_email_notifications",
   "library_name",
@@ -140,6 +143,26 @@
    "description": "Off: T001/2026, T002/2027. On: T001/2026, T001/2027."
   },
   {
+   "fieldname": "section_fees",
+   "fieldtype": "Section Break",
+   "label": "Membership renewal fees",
+   "description": "Charged when a non-student membership is renewed. Students are never charged."
+  },
+  {
+   "fieldname": "renewal_fee_default",
+   "fieldtype": "Currency",
+   "label": "Default renewal fee",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Used for any category not listed in the table"
+  },
+  {
+   "fieldname": "renewal_fees",
+   "fieldtype": "Table",
+   "label": "Fee by category",
+   "options": "Membership Renewal Fee"
+  },
+  {
    "fieldname": "section_notifications",
    "fieldtype": "Section Break",
    "label": "Notifications"
@@ -169,7 +192,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-30 10:00:00.000000",
+ "modified": "2026-11-30 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "BTMHSS Library",
  "name": "Library Settings",
