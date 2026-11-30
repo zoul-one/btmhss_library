@@ -131,6 +131,7 @@ Estimates assume one Frappe developer; P1/P2/P3 = SRS implementation phases.
 | T8B.2 **[code included]** | Member pages: home, catalogue, book, history, fines, profile; desktop sidebar and phone bottom tabs; dark mode | `frontend/src/pages/*` | Works at 390px and 1440px |
 | T8B.3 **[code included]** | Staff pages: Library desk (replaces the old desk Page) and dashboard with charts | `Desk.vue`, `Dashboard.vue` | Two scans issue a book |
 | T8B.4 **[code included]** | APIs for the app: session, book detail, reserve/cancel, profile, fines history, dashboard charts | `api.py` | All pages load real data |
+| T8B.6 **[code included]** | Old `/app/library-desk` Page kept as a redirect to `/library/desk`, so bookmarks don't break | `page/library_desk/*` | Opening the old URL lands on the new desk |
 | T8B.5 **[to do]** | Test on the live site with real members and a USB scanner | — | Librarian signs off |
 
 ## 9. Data migration (P1, runs in parallel)
